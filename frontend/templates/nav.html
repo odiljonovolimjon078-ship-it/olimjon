@@ -1,0 +1,106 @@
+{% load static %}
+ 
+<nav class="bg-white border-b border-gray-100 px-6 h-[60px] flex items-center gap-4">
+ 
+  <div class="flex items-center gap-2 flex-shrink-0">
+    <img src="{% static 'img/logo.png' %}" alt="Olimjon's Market" class="h-6 w-auto"/>
+  </div>
+ 
+  <button class="flex items-center gap-2 bg-[#f3f0ff] text-[#F29F05] font-medium text-sm px-4 py-2 rounded-xl flex-shrink-0 hover:bg-[#ebe5ff] transition-colors">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#F29F05" stroke-width="2">
+      <rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/>
+    </svg>
+    Katalog
+  </button>
+ 
+  <form method="GET" action="/" class="relative flex-1 max-w-[520px]" id="searchForm">
+    <div class="flex items-center border border-gray-200 rounded-xl bg-white overflow-hidden">
+      <input id="searchInput" type="text" name="q" value="{{ qidiruv|default:'' }}"
+        placeholder="Mahsulotlar va turkumlar izlash"
+        autocomplete="off"
+        class="flex-1 border-none outline-none px-4 py-2.5 text-sm text-gray-800 bg-transparent"/>
+      <button type="submit" class="border-l border-gray-200 px-4 py-2.5 flex items-center hover:bg-gray-50 transition-colors">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#888" stroke-width="2">
+          <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+      </button>
+    </div>
+    <div id="dropdown" class="hidden absolute top-[calc(100%+6px)] left-0 right-0 bg-white border border-gray-200 rounded-xl shadow-lg z-50 overflow-hidden"></div>
+  </form>
+ 
+  <div class="flex items-center gap-5 ml-auto flex-shrink-0">
+{% if request.user.is_authenticated %}
+  <div class="flex items-center gap-4">
+    <span class="text-sm font-medium text-gray-700">
+      👤 {{ request.user.first_name }} {{ request.user.last_name }}
+    </span>
+    <a href="{% url 'chiqish' %}" class="text-sm text-red-400 hover:underline">Chiqish</a>
+  </div>
+{% else %}
+  <a href="{% url 'kirish' %}" class="text-sm font-medium text-gray-700 hover:text-yellow-400">Kirish</a>
+{% endif %}
+    <button class="flex items-center gap-1.5 text-sm text-gray-700 hover:text-[#F29F05] transition-colors">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+      </svg>
+      Saralangan
+    </button>
+    <a href="{% url 'savat' %}" class="flex items-center gap-1.5 text-sm text-gray-700 hover:text-[#F29F05] transition-colors">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+        <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/>
+        <line x1="3" y1="6" x2="21" y2="6"/>
+        <path d="M16 10a4 4 0 0 1-8 0"/>
+      </svg>
+      Savat
+    </a>
+  </div>
+ 
+</nav>
+ 
+<script>
+  const input = document.getElementById("searchInput");
+  const dropdown = document.getElementById("dropdown");
+  let timer;
+ 
+  input.addEventListener("input", () => {
+    clearTimeout(timer);
+    const q = input.value.trim();
+ 
+    if (!q) {
+      dropdown.classList.add("hidden");
+      dropdown.innerHTML = "";
+      return;
+    }
+
+    timer = setTimeout(async () => {
+      const res = await fetch(`/api/qidiruv/?q=${encodeURIComponent(q)}`);
+      const data = await res.json();
+ 
+      dropdown.innerHTML = "";
+ 
+      if (data.length === 0) {
+        dropdown.innerHTML = `<div class="px-4 py-3 text-sm text-gray-400 text-center">Hech narsa topilmadi</div>`;
+      } else {
+        data.forEach(item => {
+          const div = document.createElement("div");
+          div.className = "flex items-center gap-2.5 px-4 py-2.5 text-sm text-gray-700 cursor-pointer hover:bg-[#fff8e7] hover:text-[#F29F05] transition-colors";
+          div.textContent = item.nomi;
+          div.addEventListener("click", () => {
+            input.value = item.nomi;
+            dropdown.classList.add("hidden");
+
+            document.getElementById("searchForm").submit();
+          });
+          dropdown.appendChild(div);
+        });
+      }
+ 
+      dropdown.classList.remove("hidden");
+    }, 300);
+  });
+ 
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest("#searchForm")) dropdown.classList.add("hidden");
+  });
+</script>
+ 

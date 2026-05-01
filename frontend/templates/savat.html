@@ -1,0 +1,41 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body>
+  {% include 'nav.html' %}
+
+  <div class="max-w-4xl mx-auto p-6">
+    <h1 class="text-2xl font-bold mb-6">Savatingiz, <span class="text-gray-400">{{ savatlar.count }} mahsulot</span></h1>
+
+    {% for item in savatlar %}
+    <div class="flex items-center gap-4 border rounded-xl p-4 mb-3">
+      <img src="{{ item.mahsulot.rasm.url }}" class="w-20 h-20 object-contain"/>
+      <div class="flex-1">
+        <p class="font-medium">{{ item.mahsulot.opisaniya }}</p>
+        <p class="text-purple-600 font-bold mt-1">{{ item.mahsulot.narx }} so'm</p>
+      </div>
+      <span class="text-gray-500 mr-4">{{ item.miqdor }} dona</span>
+
+      <a href="{% url 'savatdan_ochirish' item.id %}">
+        <button class="flex items-center gap-1 text-gray-400 hover:text-red-500 transition-colors text-sm border border-gray-200 hover:border-red-300 rounded-lg px-3 py-1.5">
+          🗑 Yo'q qilish
+        </button>
+      </a>
+    </div>
+    {% empty %}
+      <p class="text-gray-400 text-center py-10">Savat bo'sh</p>
+    {% endfor %}
+
+    {% if savatlar %}
+    <div class="text-right mt-6 text-xl font-bold">
+      Jami: <span class="text-purple-600">{{ jami }} so'm</span>
+    </div>
+    {% endif %}
+
+  </div>
+</body>
+</html>
